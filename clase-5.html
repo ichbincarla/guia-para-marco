@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 5 · Marco · Los 30 conceptos de Claude y la práctica</title>
+<style>
+  :root{
+    --ink:#16233A; --ink2:#1E3350; --teal:#0E7C86; --teald:#0A5A62;
+    --mist:#EEF2F6; --line:#D8E0E8; --mut:#5B6875; --amber:#B5730B;
+    --green:#1F7A54; --paper:#F7F9FB; --white:#fff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.5}
+  .wrap{max-width:1040px;margin:0 auto;padding:36px 22px 80px}
+  h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:600;line-height:1.15;margin:0}
+  h1{font-size:clamp(32px,5.4vw,50px)}
+  h2{font-size:30px;margin:60px 0 6px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:10px}
+  .lead{font-size:18.5px;color:var(--ink2);max-width:64ch;margin:14px 0 0}
+  .sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+
+  /* agenda */
+  .agenda{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+  .agenda a{display:block;text-decoration:none;color:inherit;background:var(--white);border:1px solid var(--line);
+    border-top:4px solid var(--teal);border-radius:10px;padding:16px 18px}
+  .agenda a:hover{border-color:var(--teal)}
+  .agenda .t{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  .agenda h3{font-size:20px;margin:6px 0 4px}
+  .agenda p{margin:0;font-size:14.5px;color:var(--mut)}
+
+  /* marcador */
+  .score{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--white);border-radius:0 0 10px 10px;
+    padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:14.5px;margin-top:18px}
+  .score b{font-family:Fraunces,Georgia,serif;font-size:20px;margin-right:5px}
+  .score .bar{flex:1 1 160px;height:8px;background:#33445E;border-radius:99px;overflow:hidden;min-width:120px}
+  .score .bar i{display:block;height:100%;width:0;background:#7FD3C6;transition:width .2s}
+  .s-use b{color:#8FE0B5}.s-seen b{color:#9CD8E0}.s-new b{color:#F2C879}
+
+  /* pisos */
+  .floor{margin-top:26px;border:2px solid var(--ink);border-radius:12px;background:var(--white);overflow:hidden}
+  .fhead{display:flex;align-items:center;gap:16px;background:var(--mist);padding:14px 18px;border-bottom:1px solid var(--line)}
+  .fnum{font-family:Fraunces,Georgia,serif;font-size:36px;line-height:1;color:var(--ink2);width:34px;text-align:center}
+  .fhead h3{font-size:22px}
+  .fhead p{margin:2px 0 0;font-size:14.5px;color:var(--mut)}
+  .fhead .min{margin-left:auto;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--teald);background:var(--white);border:1px solid var(--line);border-radius:99px;padding:5px 11px;white-space:nowrap}
+  .floor.now{border-color:var(--amber)}
+  .floor.now .fhead{background:#FCF5E8}
+  .floor.now .fnum{color:var(--amber)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .c{padding:14px 18px 15px;border-top:1px solid var(--line);border-right:1px solid var(--line);position:relative}
+  .grid .c:nth-child(-n+2){border-top:0}
+  .grid .c:nth-child(2n){border-right:0}
+  .c .n{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.08em}
+  .c h4{margin:1px 0 4px;font-size:17px;font-weight:700}
+  .c .d{margin:0;font-size:14.5px;color:var(--ink2)}
+  .c .e{margin:7px 0 10px;font-size:14px;color:var(--mut);padding-left:10px;border-left:3px solid var(--line)}
+  .c .e b{color:var(--teald);font-weight:700}
+  .btns{display:flex;gap:6px;flex-wrap:wrap}
+  .btns button{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--white);
+    color:var(--ink2);border-radius:99px;padding:5px 12px;cursor:pointer}
+  .btns button:hover{background:var(--mist)}
+  .btns button[aria-pressed="true"][data-v="use"]{background:var(--green);border-color:var(--green);color:#fff}
+  .btns button[aria-pressed="true"][data-v="seen"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btns button[aria-pressed="true"][data-v="new"]{background:var(--amber);border-color:var(--amber);color:#fff}
+  .c[data-s="use"]{background:#F3FAF6}.c[data-s="seen"]{background:#F1F8F9}.c[data-s="new"]{background:#FDF8EE}
+  button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+  .result{margin-top:22px;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+  .result h3{font-size:19px;margin-bottom:6px}
+  .result p{margin:4px 0;font-size:15px}
+  .result .none{color:var(--mut)}
+  .tools{margin-top:10px}
+  .tools button{font:inherit;font-size:13.5px;color:var(--mut);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+
+  /* práctica */
+  .block{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:10px;padding:20px 22px;margin-top:16px}
+  .block .t{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  .block h3{font-size:22px;margin:5px 0 8px}
+  .block ol{margin:8px 0 0;padding-left:22px}
+  .block li{margin:7px 0}
+  .say{background:var(--mist);border-radius:8px;padding:10px 14px;margin:8px 0 2px;font-size:15px}
+  .copy{margin:6px 0 0;font:inherit;font-size:13.5px;font-weight:600;color:var(--teald);background:var(--white);
+    border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+  .stop{margin-top:12px;font-size:14.5px;color:var(--mut)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+  .path{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--paper)}
+  .path b{display:block;margin-bottom:4px}
+  .path ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+  .note{margin-top:16px;padding:14px 18px;border-left:4px solid var(--amber);background:#FCF5E8;border-radius:0 8px 8px 0;font-size:15px}
+
+  .qa{background:var(--white);border:1px solid var(--line);border-radius:10px;margin-top:16px}
+  .qa div{padding:13px 20px;border-top:1px solid var(--mist)}
+  .qa div:first-child{border-top:0}
+  .qa .q{font-weight:700}
+  .qa .a{color:var(--ink2);font-size:15px}
+  textarea{width:100%;min-height:96px;margin-top:10px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--white);color:var(--ink)}
+  .check{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:6px 20px;margin-top:16px}
+  .check label{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--mist);cursor:pointer}
+  .check label:first-child{border-top:0}
+  .check input{width:19px;height:19px;margin-top:3px;accent-color:var(--teal);flex:none}
+  footer{margin-top:56px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px}
+  @media (max-width:760px){
+    .agenda,.grid,.two{grid-template-columns:1fr}
+    .grid .c{border-right:0}.grid .c:nth-child(2){border-top:1px solid var(--line)}
+    .fhead .min{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Clase 5 · Marco · 60 minutos</div>
+  <h1>Primero te enseño el mapa completo de Claude. Después lo haces tú.</h1>
+  <p class="lead">Hoy te he preparado solo tres cosas. Si aparece cualquier otra, la apunto al final de la página y seguimos.</p>
+
+  <div class="agenda">
+    <a href="#repaso"><div class="t">1 · 20 min</div><h3>Repaso de 30 conceptos</h3><p>Te los explico piso a piso y marcamos cada uno: lo uso, lo he visto o es nuevo.</p></a>
+    <a href="#practica"><div class="t">2 · 35 min</div><h3>Práctica en Claude</h3><p>Dejamos Gmail funcionando en Claude y guardas una tarea tuya como skill.</p></a>
+    <a href="#cierre"><div class="t">3 · 5 min</div><h3>Cierre</h3><p>Me cuentas qué te llevas hecho y cuándo lo repites.</p></a>
+  </div>
+
+  <h2 id="repaso">Los 30 conceptos, piso a piso</h2>
+  <p class="sub">Cada piso es algo que Claude aprende a hacer por ti. He puesto ejemplos de tu trabajo. En cada concepto marcamos si lo usas, si lo has visto o si es nuevo. Pregúntame lo que quieras: si la respuesta es larga, la apunto en «Aparcado».</p>
+
+  <div class="score" aria-live="polite">
+    <span><b id="k-done">0</b>de 30</span>
+    <span class="bar"><i id="k-bar"></i></span>
+    <span class="s-use"><b id="k-use">0</b>los uso</span>
+    <span class="s-seen"><b id="k-seen">0</b>los he visto</span>
+    <span class="s-new"><b id="k-new">0</b>nuevos</span>
+  </div>
+
+  <div id="floors"></div>
+
+  <div class="result">
+    <h3>Tu mapa</h3>
+    <p id="r-new" class="none">Cuando estén marcados los conceptos, aquí aparecen los que son nuevos para ti.</p>
+    <p id="r-seen"></p>
+    <button type="button" class="copy" id="savemap" style="margin-top:12px">Guardar mi mapa</button>
+    <div id="mapbox" hidden>
+      <pre id="mappre" style="white-space:pre-wrap;font:inherit;font-size:14.5px;background:var(--mist);border-radius:8px;padding:14px 16px;margin:12px 0 4px;max-height:340px;overflow:auto"></pre>
+      <p style="margin:8px 0 2px;font-size:15px"><b>Envíamelo ahora</b>, por donde te sea más cómodo:</p>
+      <button type="button" class="copy" id="m-copy">Copiar para el chat de Meet</button>
+      <button type="button" class="copy" id="m-mail">Enviar por correo</button>
+      <button type="button" class="copy" id="m-file">Descargar archivo</button>
+      <span id="saved" style="font-size:14px;color:var(--mut);margin-left:8px"></span>
+    </div>
+    <div class="tools"><button type="button" id="reset">Borrar las marcas</button></div>
+  </div>
+
+  <h2 id="practica">Práctica en Claude</h2>
+  <p class="sub">Lo hacemos todo en Claude, en tu ordenador. Tú compartes pantalla y haces los clics; yo te acompaño.</p>
+
+  <div class="block">
+    <div class="t">Parte A · 12 minutos · Piso 4, conectores</div>
+    <h3>Que Gmail funcione en Claude</h3>
+    <p style="margin:0;color:var(--mut);font-size:15px">La semana pasada Claude nos avisó de que la cuenta del navegador era distinta de la de la aplicación. Lo arreglamos por ahí.</p>
+    <ol>
+      <li>En la aplicación de Claude, mira con qué correo has entrado (tu nombre, abajo a la izquierda).</li>
+      <li>Abre <b>claude.ai</b> en el navegador. Si hay otra cuenta abierta, sal y entra con ese mismo correo.</li>
+      <li>En Claude: <b>Personalizar → Conectores → Gmail → Conectar</b>. Elige la cuenta de Google que quieres usar. <span style="color:var(--mut)">(Si ves «Plugins» en vez de «Personalizar», es el mismo sitio.)</span></li>
+      <li>Prueba que solo lee:
+        <div class="say" id="p1">Busca en mi Gmail los tres últimos correos de una newsletter y dime solo el asunto y la fecha. No abras nada más y no envíes nada.</div>
+        <button class="copy" data-src="p1">Copiar</button>
+      </li>
+      <li>Vuelve a Conectores y encuentra tú el botón para <b>desconectar</b>. No lo pulses si no quieres: basta con saber dónde está.</li>
+    </ol>
+    <p class="stop"><b>Si vuelve a fallar:</b> leemos el mensaje una vez, lo apunto en «Aparcado» y pasamos a la parte B. Tope: 12 minutos.</p>
+  </div>
+
+  <div class="block">
+    <div class="t">Parte B · 15 minutos · Pisos 1 y 3</div>
+    <h3>Una tarea de tu primera semana</h3>
+    <p style="margin:0 0 4px"><b>Trae una tarea tuya de esta semana.</b> Si no tienes ninguna a mano, usa las notas de ejemplo de abajo.</p>
+    <ol>
+      <li>Escribe tú el encargo: quién eres, para quién es, qué quieres recibir y con qué material.</li>
+      <li>Lee el resultado y busca <b>una frase que cambiarías</b>: algo que afirma más de lo que dicen tus notas.</li>
+      <li>Díselo a Claude con tus palabras y pide la versión corregida.</li>
+    </ol>
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;font-weight:600;color:var(--teald)">Notas de ejemplo (estudio HEMA-201, inventado)</summary>
+      <div class="say" id="fa">- Se invitó a tres centros a revisar la agenda provisional de la reunión de arranque.
+- Dos centros han enviado comentarios.
+- El tercer centro todavía no ha respondido.
+- El jueves es una fecha propuesta para la reunión. Nadie la ha confirmado.
+- Laura, que dirige la reunión, necesita decidir si circula hoy un borrador de agenda o espera al tercer centro.
+- Las notas no dicen qué opción prefiere Laura.</div>
+      <button class="copy" data-src="fa">Copiar las notas</button>
+    </details>
+  </div>
+
+  <div class="block">
+    <div class="t">Parte C · 8 minutos · Piso 4, skills</div>
+    <h3>Guardar tu corrección como skill</h3>
+    <ol>
+      <li>En la misma conversación:
+        <div class="say" id="p2">Guarda como skill la forma en que hemos trabajado hoy, con mi corrección dentro. Enséñame la descripción antes de guardarla.</div>
+        <button class="copy" data-src="p2">Copiar</button>
+      </li>
+      <li>Lee la descripción. Si una palabra no es tuya, cámbiala.</li>
+      <li>Guárdala y encuentra dónde ha quedado (Personalizar → Skills).</li>
+    </ol>
+  </div>
+
+  <h2>Tus preguntas de la semana pasada</h2>
+  <p class="sub">Me las hiciste y nos quedamos sin tiempo. Te las contesto aquí, en una frase.</p>
+  <div class="qa">
+    <div><div class="q">«¿Cómo hago si quiero cancelar este conector?»</div><div class="a">En el mismo sitio donde lo conectaste hay un botón para desconectar. Hoy lo encuentras tú en Claude. En ChatGPT está en Ajustes → Plugins → Gmail.</div></div>
+    <div><div class="q">«¿Una skill se usa ya hecha o hay que crearla?»</div><div class="a">Las dos cosas. Unas se instalan y otras las creas tú hablando con Claude, como hoy.</div></div>
+    <div><div class="q">«¿Hay que pedirla siempre?»</div><div class="a">No. Claude lee la descripción de tus skills y usa la que encaja. También puedes llamarla con la barra /.</div></div>
+    <div><div class="q">«Mis presentaciones son de temas distintos. ¿Es la misma tarea?»</div><div class="a">Sí. Cambia el tema, pero se queda tu criterio: para quién es, cuánto detalle y cómo marcas lo que está pendiente. Eso es lo que guarda la skill.</div></div>
+    <div><div class="q">«¿Dónde garantizo que no usa un documento confidencial?»</div><div class="a">El ajuste de entrenamiento es una cosa y el permiso de tu empresa es otra. Hasta que Ascentage te lo diga, no subas nada interno.</div></div>
+  </div>
+
+  <h2>Aparcado</h2>
+  <p class="sub">Todo lo que salga y no sea de hoy lo apunto aquí. Lo vemos al final o en la próxima clase.</p>
+  <textarea id="park" aria-label="Temas aparcados" placeholder="Escribe aquí la pregunta o el tema, con tus palabras…"></textarea>
+
+  <h2 id="cierre">Antes de cerrar el portátil</h2>
+  <div class="check">
+    <label><input type="checkbox"><span>He guardado mi mapa y se lo he enviado a Carla.</span></label>
+    <label><input type="checkbox"><span>Gmail funciona en Claude, o sé exactamente en qué mensaje se paró.</span></label>
+    <label><input type="checkbox"><span>Sé dónde se desconecta un conector.</span></label>
+    <label><input type="checkbox"><span>He corregido una frase y esa corrección está guardada como skill.</span></label>
+    <label><input type="checkbox"><span>Sé qué día de esta semana vuelvo a usar la skill con otro tema.</span></label>
+  </div>
+
+  <footer>Los 30 conceptos y los cinco pisos siguen el vídeo de Xavier Mitjana «Aprende el 97 % del nuevo Claude en 20 minutos» (30-11-2026). Algunas funciones pueden no aparecer todavía en tu cuenta. Los ejemplos y las notas son ficticios.</footer>
+</div>
+
+<script>
+var FLOORS = [
+ {n:1,t:"Que te entienda",p:"Le haces un encargo como a un consultor.",m:"6 min",c:[
+  [1,"Del prompt al encargo","Le cuentas el problema y el resultado que quieres. No le dictas los pasos.","«Trabajo en desarrollo clínico. Mi jefa decide el jueves. Quiero tres diapositivas con lo que sabemos y lo que falta.»"],
+  [2,"Archivos","Lee PDF, Word, Excel, PowerPoint y capturas de pantalla.","Le pasas un artículo publicado de 30 páginas y tu plantilla de diapositivas."],
+  [3,"Modo voz","Se lo cuentas hablando desde el móvil.","Al salir de una reunión le dictas tus notas y te las devuelve ordenadas."],
+  [4,"Modelos","Haiku es el rápido, Sonnet sirve para casi todo, Opus decide, Fable es el más potente.","Sonnet para resumir un artículo. Opus para comparar dos diseños de estudio. Fable gasta créditos aparte en el plan Pro."],
+  [5,"Esfuerzo","Cuánto le dejas pensar antes de contestar.","Bajo para un correo. Alto para revisar los criterios de inclusión de un protocolo de ejemplo."],
+  [6,"Ventana de contexto","Todo lo del chat se apila en una mesa. Si se llena, olvida el principio.","Un documento de 200 páginas y una conversación larga: empieza a saltarse partes."],
+  [7,"Cuota","Cada mensaje reenvía toda la mesa, y eso gasta tu límite.","Tarea nueva, chat nuevo. Y no cambies de modelo a mitad de conversación."],
+  [8,"Búsqueda web","Para un dato puntual y actual.","«¿Cuándo se publicó la última guía europea sobre esta enfermedad?»"],
+  [9,"Investigación a fondo","Lee decenas de fuentes y entrega un informe con los enlaces.","«Estudios de fase I a III publicados desde 2023 que comparan un fármaco con el tratamiento estándar.»"]
+ ]},
+ {n:2,t:"Que te conozca",p:"No le repites cada vez quién eres.",m:"4 min",c:[
+  [10,"Preferencias","Instrucciones generales para todos tus chats. Se escriben una vez.","«Respóndeme directo y separa siempre lo que es dato de lo que es suposición.»"],
+  [11,"Sistemas de diseño","Guarda los colores y tipografías de una marca para usarlos siempre.","La plantilla de presentaciones de tu empresa, cuando te confirmen que puedes subirla."],
+  [12,"Memoria","Claude apunta lo que cree relevante de ti. Puedes mirarlo y borrarlo.","Recuerda que trabajas en hematología y que no debe sobrescribir un archivo sin preguntarte."],
+  [13,"Chat de incógnito","No se guarda en el historial ni entra en la memoria.","Una consulta suelta que no quieres que recuerde."],
+  [14,"Proyectos","Una habitación para un solo tema, con sus documentos y sus reglas.","Un proyecto «Reunión de expertos» con la agenda, las preguntas y tus instrucciones."],
+  [15,"Búsqueda en chats anteriores","Le pides que encuentre algo que hablasteis hace tiempo.","«Busca el chat donde preparé las quince preguntas para la reunión de expertos.»"]
+ ]},
+ {n:3,t:"Que cree",p:"Te entrega archivos terminados.",m:"3 min",c:[
+  [16,"Artefactos","Pequeñas piezas que se usan al momento y se comparten con un enlace.","Una calculadora de fechas: semanas entre la primera visita y el análisis."],
+  [17,"Claude Docs","Documentos de texto que editas como en Word.","El acta de una reunión de equipo, lista para corregir."],
+  [18,"Claude Slides","Presentaciones que editas como en PowerPoint.","Ese acta convertida en cinco diapositivas. Es tu terreno."],
+  [19,"Claude Design","Carteles, folletos y piezas gráficas.","El cartel de una sesión de formación interna."],
+  [20,"Claude Data (antes Dashboards)","Paneles con gráficos a partir de datos conectados.","Cuando tu empresa tenga sus datos conectados, un panel con el estado de los centros. Hoy no lo tienes en tu cuenta."],
+  [21,"Claude Motion","Convierte un informe en un vídeo animado.","Un vídeo corto que explica el calendario de un estudio. Por ahora solo está en planes de equipo y empresa."]
+ ]},
+ {n:4,t:"Que actúe",p:"Sale del chat y trabaja en tus aplicaciones. Aquí nos quedamos.",m:"5 min",now:true,c:[
+  [22,"Conectores","Enchufes entre Claude y tus aplicaciones.","«Busca el último correo de logística y mira mi agenda para proponer dos huecos.»"],
+  [23,"Skills","Tu manera de hacer una tarea, guardada para repetirla.","Cómo quieres tú una actualización para el equipo: qué sabemos, qué falta, qué hay que decidir."],
+  [24,"Plugins","Un paquete con varias skills y conectores juntos.","Presentación, revisión y traducción, más el conector del correo."],
+  [25,"Modo agente","Trabaja solo con una carpeta de tu ordenador. Antes se llamaba Cowork.","Le das una carpeta con 20 artículos públicos y te deja un resumen de cada uno."],
+  [26,"Claude en Office y Google","Claude dentro de Word, Excel, PowerPoint, Outlook y los documentos de Google.","Cambias una fecha en Excel y actualiza el documento y la diapositiva."],
+  [27,"Claude in Chrome","Una extensión del navegador para webs que no tienen conector.","Rellena la inscripción a un congreso y se detiene antes de enviar."],
+  [28,"Prompt injection","Órdenes escondidas en un correo o un archivo para engañar a la IA.","Un correo con texto oculto que le pide reenviar información. Tu regla: borradores sí, enviar solo después de revisarlo tú."]
+ ]},
+ {n:5,t:"Que trabaje sin ti",p:"Sigue trabajando con el portátil cerrado.",m:"2 min",c:[
+  [29,"Claude Tag","Claude dentro de Slack, como un compañero al que cualquiera menciona.","Si tu equipo usa Slack, alguien le encarga el resumen de un hilo."],
+  [30,"Tareas programadas","Un encargo con día y hora que se ejecuta solo.","Cada lunes a las 8:00, cinco publicaciones nuevas de tu área, con enlace."]
+ ]}
+];
+var LABEL = {use:"Lo uso", seen:"Lo he visto", "new":"Nuevo"};
+var state = {};
+try { state = JSON.parse(localStorage.getItem("marco-c5") || "{}") || {}; } catch (e) { state = {}; }
+function save(){ try { localStorage.setItem("marco-c5", JSON.stringify(state)); } catch (e) {} }
+
+var names = {};
+var root = document.getElementById("floors");
+FLOORS.forEach(function(f){
+  var sec = document.createElement("section");
+  sec.className = "floor" + (f.now ? " now" : "");
+  var h = '<div class="fhead"><div class="fnum">' + f.n + '</div><div><h3>' + f.t + '</h3><p>' + f.p + '</p></div><span class="min">' + f.m + '</span></div><div class="grid">';
+  f.c.forEach(function(c){
+    names[c[0]] = c[1];
+    h += '<div class="c" id="c' + c[0] + '"><div class="n">CONCEPTO ' + c[0] + '</div><h4>' + c[1] + '</h4><p class="d">' + c[2] + '</p><p class="e"><b>En tu trabajo:</b> ' + c[3] + '</p><div class="btns" role="group" aria-label="' + c[1] + '">';
+    ["use","seen","new"].forEach(function(v){
+      h += '<button type="button" data-id="' + c[0] + '" data-v="' + v + '" aria-pressed="false">' + LABEL[v] + '</button>';
+    });
+    h += '</div></div>';
+  });
+  if (f.c.length % 2) h += '<div class="c" aria-hidden="true"></div>';
+  sec.innerHTML = h + '</div>';
+  root.appendChild(sec);
+});
+
+function paint(){
+  var n = {use:0, seen:0, "new":0}, newL = [], seenL = [];
+  for (var i = 1; i <= 30; i++){
+    var s = state[i] || "", card = document.getElementById("c" + i);
+    if (s) card.setAttribute("data-s", s); else card.removeAttribute("data-s");
+    card.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.v === s ? "true" : "false"); });
+    if (s){ n[s]++; }
+    if (s === "new") newL.push(i + " · " + names[i]);
+    if (s === "seen") seenL.push(i + " · " + names[i]);
+  }
+  var done = n.use + n.seen + n["new"];
+  document.getElementById("k-done").textContent = done;
+  document.getElementById("k-use").textContent = n.use;
+  document.getElementById("k-seen").textContent = n.seen;
+  document.getElementById("k-new").textContent = n["new"];
+  document.getElementById("k-bar").style.width = (done / 30 * 100) + "%";
+  var rn = document.getElementById("r-new"), rs = document.getElementById("r-seen");
+  if (!done){ rn.className = "none"; rn.textContent = "Cuando estén marcados los conceptos, aquí aparecen los que son nuevos para ti."; rs.textContent = ""; return; }
+  rn.className = "";
+  rn.innerHTML = "<b>Nuevos para ti:</b> " + (newL.length ? newL.join(", ") : "ninguno todavía");
+  rs.innerHTML = "<b>Vistos, sin usar todavía:</b> " + (seenL.length ? seenL.join(", ") : "ninguno todavía");
+}
+root.addEventListener("click", function(ev){
+  var b = ev.target.closest("button[data-id]"); if (!b) return;
+  var id = b.dataset.id;
+  if (state[id] === b.dataset.v) delete state[id]; else state[id] = b.dataset.v;
+  save(); paint();
+});
+document.getElementById("reset").addEventListener("click", function(){ state = {}; save(); paint(); });
+paint();
+
+
+var park = document.getElementById("park");
+try { park.value = localStorage.getItem("marco-c5-park") || ""; } catch (e) {}
+park.addEventListener("input", function(){ try { localStorage.setItem("marco-c5-park", park.value); } catch (e) {} });
+function mapText(){
+  var g = {use:[], seen:[], "new":[], none:[]};
+  for (var i = 1; i <= 30; i++){ (g[state[i] || "none"]).push(i + " " + names[i]); }
+  var d = new Date(), iso = d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+  var L = ["# Mapa de Marco · 30 conceptos de Claude", "", "Fecha: " + iso, "Fuente: repaso de la clase 5.", ""];
+  [["use","Lo usa"],["seen","Lo ha visto"],["new","Nuevo para él"],["none","Sin marcar"]].forEach(function(k){
+    L.push("## " + k[1] + " (" + g[k[0]].length + ")"); L.push("");
+    if (g[k[0]].length) g[k[0]].forEach(function(x){ L.push("- " + x); }); else L.push("- ninguno");
+    L.push("");
+  });
+  L.push("## Aparcado"); L.push(""); L.push(park.value.trim() || "Nada apuntado."); L.push("");
+  return {text: L.join("\n"), iso: iso};
+}
+function say(t){ document.getElementById("saved").textContent = t; }
+document.getElementById("savemap").addEventListener("click", function(){
+  document.getElementById("mappre").textContent = mapText().text;
+  document.getElementById("mapbox").hidden = false;
+  say("");
+});
+document.getElementById("m-copy").addEventListener("click", function(){
+  var t = mapText().text;
+  var fb = function(){ var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); say("Copiado. Pégalo en el chat de Meet."); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ say("Copiado. Pégalo en el chat de Meet."); }, fb); else fb();
+});
+document.getElementById("m-mail").addEventListener("click", function(){
+  var m = mapText();
+  location.href = "mailto:?subject=" + encodeURIComponent("Mi mapa de Claude · clase 5 · " + m.iso) + "&body=" + encodeURIComponent(m.text);
+  say("Se abre tu correo con el mapa escrito. Pon mi dirección y envía.");
+});
+document.getElementById("m-file").addEventListener("click", function(){
+  var m = mapText(), name = "mapa-marco-" + m.iso + ".md";
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([m.text], {type: "text/markdown;charset=utf-8"}));
+  a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  say("Descargado: " + name);
+});
+document.querySelectorAll("button.copy[data-src]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var text = document.getElementById(b.dataset.src).textContent.trim();
+    var ok = function(){ var t = b.textContent; b.textContent = "Copiado"; setTimeout(function(){ b.textContent = t; }, 1400); };
+    var fb = function(){ var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); ok(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
+  });
+});
+</script>
+</body>
+</html>
