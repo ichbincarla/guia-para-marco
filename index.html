@@ -117,6 +117,39 @@ footer{padding:40px 0;text-align:center;color:var(--mut);font-size:.85rem}
   <a href="#plan">Plan</a>
 </div></header>
 
+<section id="clases" style="background:var(--white);border-bottom:1px solid var(--line);padding:26px 0 28px">
+<style>
+  .clases-t{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0 0 14px;color:var(--ink)}
+  .clases-g{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .clase{display:block;border:1px solid var(--line);border-top:4px solid var(--line);border-radius:10px;padding:14px 15px;background:var(--paper);color:var(--ink);text-decoration:none}
+  a.clase{border-top-color:var(--teal);background:var(--white)}
+  a.clase:hover{border-color:var(--teal)}
+  .clase .n{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--teal)}
+  .clase .f{font-size:13px;color:var(--mut);margin:2px 0 8px}
+  .clase ul{margin:0;padding-left:16px;font-size:14px;line-height:1.4}
+  .clase li{margin:3px 0}
+  .clase .ir{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--teald)}
+  @media (max-width:900px){.clases-g{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.clases-g{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+  <h2 class="clases-t">Tus clases</h2>
+  <div class="clases-g">
+    <div class="clase"><div class="n">Clase 1</div><div class="f">9 de julio</div>
+      <ul><li>Para qué quieres la IA en tu trabajo</li><li>Los ajustes de privacidad</li><li>Chat, proyecto y modo agente</li></ul></div>
+    <a class="clase" href="#regla"><div class="n">Clase 2</div><div class="f">14 de julio</div>
+      <ul><li>Tu sistema de trabajo con IA</li><li>Carpetas, proyectos y skills</li></ul><span class="ir">Ver la guía ↓</span></a>
+    <div class="clase"><div class="n">Clase 3</div><div class="f">22 de julio</div>
+      <ul><li>Tu skill de presentaciones con plantilla</li><li>El orden de las carpetas</li><li>La investigación a fondo</li></ul></div>
+    <div class="clase"><div class="n">Clase 4</div><div class="f">24 de noviembre</div>
+      <ul><li>Qué son una skill, un plugin y un conector</li><li>Cómo se conecta el correo</li><li>Los permisos</li></ul></div>
+    <a class="clase" href="clase-5.html"><div class="n">Clase 5</div><div class="f">Diciembre</div>
+      <ul><li>Los 30 conceptos de Claude</li><li>Práctica: Gmail y tu skill</li></ul><span class="ir">Abrir la clase →</span></a>
+  </div>
+</div>
+</section>
+
+
 <!-- REGLA -->
 <section class="hero" id="top"><div class="wrap">
   <span class="pill">Clase 2 · 14 julio 2026 · 80 min</span>
