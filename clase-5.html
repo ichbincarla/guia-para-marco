@@ -357,8 +357,8 @@ document.getElementById("m-copy").addEventListener("click", function(){
 });
 document.getElementById("m-mail").addEventListener("click", function(){
   var m = mapText();
-  location.href = "mailto:?subject=" + encodeURIComponent("Mi mapa de Claude · clase 5 · " + m.iso) + "&body=" + encodeURIComponent(m.text);
-  say("Se abre tu correo con el mapa escrito. Pon mi dirección y envía.");
+  location.href = "mailto:carlacasasdiego@gmail.com?subject=" + encodeURIComponent("Mi mapa de Claude · clase 5 · " + m.iso) + "&body=" + encodeURIComponent(m.text);
+  say("Se abre tu correo con el mapa ya escrito y mi dirección puesta. Solo tienes que enviar.");
 });
 document.getElementById("m-file").addEventListener("click", function(){
   var m = mapText(), name = "mapa-marco-" + m.iso + ".md";
